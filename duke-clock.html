@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>DUKE — TRMNL Edition</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html, body{
+
+    width:100%;
+    height:100%;
+
+    overflow:hidden;
+
+    background:#f5f5f0;
+
+    color:#111;
+
+    font-family:"Georgia", serif;
+}
+
+/*
+TRMNL SCREEN SIZE OPTIMIZATION
+IDEAL FOR 800x480 E-INK
+*/
+
+body{
+
+    display:flex;
+
+    justify-content:center;
+    align-items:center;
+
+    position:relative;
+}
+
+/*
+SUBTLE PAPER TEXTURE
+*/
+body::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    opacity:0.05;
+
+    background-image:
+    radial-gradient(circle at 25% 25%, #000 0.5px, transparent 0.5px),
+    radial-gradient(circle at 75% 75%, #000 0.5px, transparent 0.5px);
+
+    background-size:10px 10px;
+
+    pointer-events:none;
+}
+
+/*
+MAIN LAYOUT
+*/
+.wrapper{
+
+    width:100%;
+    height:100%;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    padding:34px;
+
+    transform:translateY(10px);
+}
+
+/*
+DUKE TITLE
+*/
+.duke{
+
+    font-family:'Cinzel', serif;
+
+    font-size:84px;
+
+    font-weight:700;
+
+    letter-spacing:14px;
+
+    text-transform:uppercase;
+
+    margin-bottom:18px;
+
+    opacity:0.98;
+}
+
+/*
+DIVIDER
+*/
+.line{
+
+    width:180px;
+
+    height:1px;
+
+    background:#111;
+
+    opacity:0.75;
+
+    margin-bottom:28px;
+}
+
+/*
+CLOCK
+*/
+.clock{
+
+    font-size:38px;
+
+    letter-spacing:6px;
+
+    font-weight:300;
+
+    margin-bottom:22px;
+}
+
+/*
+WEATHER
+*/
+.weather{
+
+    font-size:17px;
+
+    line-height:1.7;
+
+    text-transform:uppercase;
+
+    letter-spacing:2px;
+
+    opacity:0.82;
+
+    text-align:center;
+
+    margin-bottom:30px;
+}
+
+/*
+DAILY QUOTE
+*/
+.quote{
+
+    width:82%;
+
+    text-align:center;
+
+    font-size:18px;
+
+    line-height:1.7;
+
+    font-style:italic;
+
+    opacity:0.70;
+
+    margin-bottom:30px;
+}
+
+/*
+BOTTOM STATUS
+*/
+.message{
+
+    position:absolute;
+
+    bottom:26px;
+
+    left:0;
+
+    width:100%;
+
+    text-align:center;
+
+    font-size:12px;
+
+    letter-spacing:4px;
+
+    text-transform:uppercase;
+
+    opacity:0.40;
+}
+
+/*
+E-INK OPTIMIZATION
+*/
+@media (max-width: 800px){
+
+    .duke{
+        font-size:72px;
+    }
+
+    .clock{
+        font-size:34px;
+    }
+
+    .quote{
+        font-size:16px;
+        width:88%;
+    }
+
+    .weather{
+        font-size:15px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="duke">
+        DUKE
+    </div>
+
+    <div class="line"></div>
+
+    <div class="clock" id="clock">
+        00:00
+    </div>
+
+    <div class="weather" id="weather">
+        LOADING WEATHER...
+    </div>
+
+    <div class="quote" id="dailyQuote">
+        "Some nights smelled like trouble long before it arrived."
+    </div>
+
+    <div class="message" id="message">
+        THE NIGHT IS STILL YOUNG
+    </div>
+
+</div>
+
+<script>
+
+/*
+DAILY DUKE QUOTES
+*/
+const dukeQuotes = [
+
+    "Some nights smelled like trouble long before it arrived.",
+
+    "Trust was expensive. Duke was usually broke.",
+
+    "The city looked beautiful from a distance. Most dangerous things did.",
+
+    "Every bad decision starts with a quiet room and too much confidence.",
+
+    "She smiled like someone hiding a loaded weapon.",
+
+    "Rain made the streets honest. Everything ugly floated to the surface.",
+
+    "Duke knew two things for sure: somebody lied and somebody would bleed.",
+
+    "Florida nights had a talent for ruining lives politely.",
+
+    "The silence felt wrong. Like a room waiting for a gunshot.",
+
+    "People called it instinct. Duke called it surviving.",
+
+    "Nothing good ever started after midnight. Duke kept going anyway.",
+
+    "Fear changed people. Money did it faster.",
+
+    "The ocean kept secrets better than people ever could.",
+
+    "Every mystery starts with somebody pretending to be innocent.",
+
+    "Duke trusted cigarette smoke more than promises."
+
+];
+
+/*
+BOTTOM NOIR STATUS
+*/
+const messages = [
+
+    "TRUST NO ONE",
+    "DUKE WAITS",
+    "SOMEONE IS LYING",
+    "THE SEA HIDES EVERYTHING",
+    "THE CASE ISN'T OVER",
+    "ANOTHER BAD DECISION"
+
+];
+
+/*
+CLOCK
+*/
+function updateClock(){
+
+    const now = new Date();
+
+    const hours =
+        String(now.getHours()).padStart(2,'0');
+
+    const minutes =
+        String(now.getMinutes()).padStart(2,'0');
+
+    document.getElementById('clock').textContent =
+        `${hours}:${minutes}`;
+}
+
+/*
+DAILY QUOTE
+*/
+function setDailyQuote(){
+
+    const now = new Date();
+
+    const start =
+        new Date(now.getFullYear(), 0, 0);
+
+    const diff =
+        now - start;
+
+    const oneDay =
+        1000 * 60 * 60 * 24;
+
+    const day =
+        Math.floor(diff / oneDay);
+
+    const quote =
+        dukeQuotes[day % dukeQuotes.length];
+
+    document.getElementById('dailyQuote').textContent =
+        `"${quote}"`;
+}
+
+/*
+ROTATE STATUS
+*/
+function rotateMessage(){
+
+    const random =
+        messages[Math.floor(Math.random() * messages.length)];
+
+    document.getElementById('message').textContent =
+        random;
+}
+
+/*
+WEATHER
+*/
+async function loadWeather(){
+
+    try{
+
+        const url =
+        "https://api.open-meteo.com/v1/forecast?latitude=39.5667&longitude=2.5000&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin";
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        const current =
+            Math.round(data.current_weather.temperature);
+
+        const max =
+            Math.round(data.daily.temperature_2m_max[0]);
+
+        const min =
+            Math.round(data.daily.temperature_2m_min[0]);
+
+        let mood = "CLEAR SKIES";
+
+        if(current >= 30){
+            mood = "HEAT HANGS IN THE AIR";
+        }
+        else if(current >= 24){
+            mood = "WARM EVENING";
+        }
+        else if(current >= 18){
+            mood = "SEA BREEZE";
+        }
+        else{
+            mood = "COLD WIND";
+        }
+
+        document.getElementById('weather').innerHTML = `
+            ${current}°C · H ${max}° · L ${min}°<br>
+            ${mood}
+        `;
+
+    }
+    catch(error){
+
+        document.getElementById('weather').innerHTML =
+            "WEATHER UNAVAILABLE";
+    }
+}
+
+/*
+INIT
+*/
+updateClock();
+loadWeather();
+setDailyQuote();
+rotateMessage();
+
+setInterval(updateClock, 1000);
+setInterval(loadWeather, 1800000);
+setInterval(rotateMessage, 20000);
+
+</script>
+
+</body>
+</html>
